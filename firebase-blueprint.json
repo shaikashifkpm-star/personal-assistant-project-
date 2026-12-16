@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Aura Voice user profile and synced assistant preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional user email address."
+        },
+        "preferredEngine": {
+          "type": "string",
+          "enum": ["AUTO", "VOSK_OFFLINE", "ANDROID_ON_DEVICE"],
+          "description": "Preferred offline speech recognition engine."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "preferredEngine", "createdAt", "updatedAt"]
+    },
+    "VoiceNote": {
+      "title": "VoiceNote",
+      "description": "User-authored voice note or reminder synced per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "text": {
+          "type": "string",
+          "description": "Note or reminder text."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the note/reminder is completed."
+        },
+        "sourceEngine": {
+          "type": "string",
+          "description": "Speech engine or input source label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "text", "completed", "sourceEngine", "createdAt", "updatedAt"]
+    },
+    "VoiceInteraction": {
+      "title": "VoiceInteraction",
+      "description": "Persisted voice command, executed task summary, or Q&A turn.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Spoken or typed user input."
+        },
+        "reply": {
+          "type": "string",
+          "description": "Assistant answer or task outcome."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["TASK", "ANSWER", "OFFLINE_NOTICE"],
+          "description": "Classification of assistant interaction."
+        },
+        "sourceBadge": {
+          "type": "string",
+          "description": "Engine or AI badge label."
+        },
+        "taskTitle": {
+          "type": "string",
+          "description": "Optional executed task headline."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "prompt", "reply", "kind", "sourceBadge", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile and assistant engine preferences."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/VoiceNote" },
+      "description": "Owner-isolated voice notes and reminders."
+    },
+    "/users/{userId}/interactions/{interactionId}": {
+      "schema": { "$ref": "#/entities/VoiceInteraction" },
+      "description": "Owner-isolated voice assistant history."
+    }
+  }
+}

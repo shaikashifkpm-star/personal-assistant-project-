@@ -1,0 +1,6 @@
+{
+  "name": "Aura Voice",
+  "description": "Offline-capable voice personal assistant that executes device tasks and answers questions across all Android devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

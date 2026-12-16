@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.preferredEngine in ['AUTO', 'VOSK_OFFLINE', 'ANDROID_ON_DEVICE'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidVoiceNote(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 500 &&
+             data.completed is bool &&
+             data.sourceEngine is string &&
+             data.sourceEngine.size() >= 1 &&
+             data.sourceEngine.size() <= 40 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidVoiceInteraction(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.prompt is string &&
+             data.prompt.size() >= 1 &&
+             data.prompt.size() <= 1000 &&
+             data.reply is string &&
+             data.reply.size() >= 1 &&
+             data.reply.size() <= 8000 &&
+             data.kind in ['TASK', 'ANSWER', 'OFFLINE_NOTICE'] &&
+             data.sourceBadge is string &&
+             data.sourceBadge.size() >= 1 &&
+             data.sourceBadge.size() <= 40 &&
+             (!('taskTitle' in data) || (data.taskTitle is string && data.taskTitle.size() >= 1 && data.taskTitle.size() <= 120)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredEngine', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'preferredEngine', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'preferredEngine', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'text', 'completed', 'sourceEngine', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'text', 'completed', 'sourceEngine', 'createdAt', 'updatedAt']) &&
+                         isValidVoiceNote(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidVoiceNote(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['text', 'completed', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /interactions/{interactionId} {
+        allow get: if isOwner(userId) && isValidId(interactionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(interactionId) &&
+                         incoming().keys().hasAll(['userId', 'prompt', 'reply', 'kind', 'sourceBadge', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'prompt', 'reply', 'kind', 'sourceBadge', 'taskTitle', 'createdAt', 'updatedAt']) &&
+                         isValidVoiceInteraction(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(interactionId);
+      }
+    }
+  }
+}

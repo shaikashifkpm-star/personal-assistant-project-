@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Aura Voice</string>
+    <string name="subtitle_offline_assistant">Offline Speech · Tasks &amp; Answers</string>
+    <string name="tap_to_speak">Tap orb to speak</string>
+    <string name="listening_now">Listening offline…</string>
+    <string name="processing_query">Thinking…</string>
+    <string name="speaking_reply">Speaking…</string>
+    <string name="type_command_hint">Ask a question or give a command…</string>
+    <string name="send_command_cd">Send command</string>
+    <string name="mic_button_cd">Voice assistant microphone</string>
+    <string name="stop_listening_cd">Stop listening</string>
+    <string name="stop_speaking_cd">Stop speaking</string>
+    <string name="engine_settings_cd">Offline speech engine settings</string>
+    <string name="replay_speech_cd">Speak answer aloud</string>
+    <string name="clear_session_cd">Clear conversation</string>
+    <string name="mic_permission_title">Microphone Access Required</string>
+    <string name="mic_permission_body">Aura Voice uses your microphone strictly on-device for offline speech recognition across all Android devices.</string>
+    <string name="grant_mic_permission">Enable Microphone</string>
+    <string name="engine_sheet_title">Offline Speech Engines</string>
+    <string name="engine_sheet_subtitle">Designed to work offline across all Android devices</string>
+    <string name="vosk_download_cta">Download Universal Offline Pack (~40 MB)</string>
+    <string name="vosk_remove_cta">Remove Offline Pack</string>
+</resources>
